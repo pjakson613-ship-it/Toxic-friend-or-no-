@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Am I Toxic? 👀</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d0d;
+    --card: #1a1a1a;
+    --accent: #ff3c5f;
+    --accent2: #ffcc00;
+    --text: #f5f5f5;
+    --muted: #888;
+    --yes: #ff3c5f;
+    --no: #00e5a0;
+    --sometimes: #ffcc00;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(255,60,95,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(255,204,0,0.06) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 520px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* INTRO SCREEN */
+  .intro {
+    text-align: center;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .intro .emoji { font-size: 64px; display: block; margin-bottom: 16px; }
+  .intro h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 8vw, 3rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .intro h1 span { color: var(--accent); }
+  .intro p {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  .btn-start {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 16px 40px;
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 0 30px rgba(255,60,95,0.3);
+    letter-spacing: 0.02em;
+  }
+  .btn-start:hover { transform: scale(1.05); box-shadow: 0 0 40px rgba(255,60,95,0.5); }
+  .btn-start:active { transform: scale(0.97); }
+
+  /* QUIZ SCREEN */
+  .quiz { display: none; }
+  .quiz.active { display: block; }
+
+  .progress-bar-wrap {
+    background: #222;
+    border-radius: 100px;
+    height: 6px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 100px;
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .question-count {
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* POPUP CARD */
+  .card {
+    background: var(--card);
+    border: 1px solid #2a2a2a;
+    border-radius: 24px;
+    padding: 32px 28px;
+    position: relative;
+    overflow: hidden;
+    animation: popIn 0.35s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.92) translateY(20px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .q-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .q-text {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.1rem, 4vw, 1.35rem);
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 28px;
+    color: var(--text);
+  }
+
+  .answers {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .answer-btn {
+    border: 1.5px solid #2a2a2a;
+    background: transparent;
+    color: var(--text);
+    padding: 14px 20px;
+    border-radius: 14px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-align: left;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .answer-btn .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: #333;
+    transition: background 0.2s;
+  }
+
+  .answer-btn:hover {
+    border-color: var(--accent);
+    background: rgba(255,60,95,0.07);
+    transform: translateX(4px);
+  }
+
+  .answer-btn.selected-yes {
+    border-color: var(--yes);
+    background: rgba(255,60,95,0.12);
+  }
+  .answer-btn.selected-yes .dot { background: var(--yes); }
+
+  .answer-btn.selected-no {
+    border-color: var(--no);
+    background: rgba(0,229,160,0.1);
+  }
+  .answer-btn.selected-no .dot { background: var(--no); }
+
+  .answer-btn.selected-sometimes {
+    border-color: var(--sometimes);
+    background: rgba(255,204,0,0.1);
+  }
+  .answer-btn.selected-sometimes .dot { background: var(--sometimes); }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+    gap: 12px;
+  }
+
+  .btn-nav {
+    background: transparent;
+    border: 1.5px solid #333;
+    color: var(--muted);
+    padding: 12px 24px;
+    border-radius: 100px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.18s;
+  }
+  .btn-nav:hover:not(:disabled) { border-color: #555; color: var(--text); }
+  .btn-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .btn-next {
+    background: var(--accent);
+    border: none;
+    color: #fff;
+    padding: 12px 28px;
+    border-radius: 100px;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    transition: all 0.18s;
+    box-shadow: 0 4px 20px rgba(255,60,95,0.25);
+  }
+  .btn-next:hover:not(:disabled) { transform: scale(1.04); box-shadow: 0 6px 28px rgba(255,60,95,0.4); }
+  .btn-next:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* RESULTS */
+  .results {
+    display: none;
+    text-align: center;
+    animation: fadeUp 0.5s ease both;
+  }
+  .results.active { display: block; }
+
+  .result-emoji { font-size: 72px; display: block; margin-bottom: 16px; }
+
+  .result-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 7vw, 2.5rem);
+    font-weight: 800;
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+
+  .result-score {
+    font-size: 1rem;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .score-bar-wrap {
+    background: #222;
+    border-radius: 100px;
+    height: 12px;
+    margin: 0 auto 24px;
+    max-width: 360px;
+    overflow: hidden;
+  }
+  .score-bar {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 1s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .result-desc {
+    background: var(--card);
+    border: 1px solid #2a2a2a;
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 24px;
+    line-height: 1.7;
+    color: #ccc;
+    font-size: 0.95rem;
+  }
+
+  .btn-retry {
+    background: transparent;
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    padding: 14px 36px;
+    border-radius: 100px;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    transition: all 0.2s;
+  }
+  .btn-retry:hover { background: var(--accent); color: #fff; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- INTRO -->
+  <div class="intro" id="intro">
+    <span class="emoji">👀</span>
+    <h1>Were You a <span>Toxic</span> Friend?</h1>
+    <p>30 brutally honest questions. No judgment... maybe. Answer truthfully and find out where you really stand.</p>
+    <button class="btn-start" onclick="startQuiz()">Let's Find Out →</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="quiz" id="quiz">
+    <div class="question-count">
+      <span id="q-label">Question 1 of 30</span>
+      <span id="q-answered">0 answered</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+    </div>
+    <div class="card" id="card">
+      <div class="q-number" id="q-number">Q1</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="answers" id="answers"></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-nav" id="btn-back" onclick="goBack()" disabled>← Back</button>
+      <button class="btn-next" id="btn-next" onclick="goNext()" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results" id="results">
+    <span class="result-emoji" id="result-emoji"></span>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-score" id="result-score"></div>
+    <div class="score-bar-wrap">
+      <div class="score-bar" id="score-bar"></div>
+    </div>
+    <div class="result-desc" id="result-desc"></div>
+    <button class="btn-retry" onclick="resetQuiz()">Try Again 🔄</button>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  "Do you share your friend's secrets with other people?",
+  "When a friend cancels plans, do you guilt-trip them?",
+  "Do you only reach out to friends when YOU need something?",
+  "Have you talked badly about a friend to another friend?",
+  "Do you get annoyed when a friend succeeds at something?",
+  "Do you make friends feel bad for spending time with others?",
+  "Do you dismiss your friends' problems and make it about yourself?",
+  "Have you ever excluded someone from the group on purpose?",
+  "Do you give backhanded compliments? (\"You look great... for once\")",
+  "Do you keep score of favors in friendships?",
+  "Do you avoid apologizing and always deflect blame?",
+  "Have you ever lied to a friend to avoid helping them?",
+  "Do you mock your friends' interests or hobbies?",
+  "Do you pressure friends into things they're uncomfortable with?",
+  "Do you only show up for the fun times, not the hard times?",
+  "Have you ever gone after a friend's partner or crush?",
+  "Do you constantly one-up your friends' stories?",
+  "Do you ignore friends when in a relationship, then return when it ends?",
+  "Have you ever turned the group against someone?",
+  "Do you mock friends in front of others and call it \"just joking\"?",
+  "Do you ignore it when a friend says no?",
+  "Have you ghosted a friend with zero explanation?",
+  "Do you compare your friends to each other negatively?",
+  "Do you get jealous when your friend makes new friends?",
+  "Have you ever taken credit for something a friend did?",
+  "Do you cancel on friends last minute on a regular basis?",
+  "Do you wait for your turn to speak instead of actually listening?",
+  "Have you ever used a friend's insecurity against them in an argument?",
+  "Do you make friends feel guilty for having boundaries?",
+  "If a friend called out your bad behavior, would you refuse to reflect on it?"
+];
+
+// scoring: yes=2, sometimes=1, no=0
+const answers = new Array(30).fill(null);
+let current = 0;
+
+function startQuiz() {
+  document.getElementById('intro').style.display = 'none';
+  document.getElementById('quiz').classList.add('active');
+  renderQuestion();
+}
+
+function renderQuestion(direction = 1) {
+  const card = document.getElementById('card');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'popIn 0.35s cubic-bezier(0.34,1.56,0.64,1) both';
+
+  document.getElementById('q-number').textContent = `Q${current + 1}`;
+  document.getElementById('q-text').textContent = questions[current];
+  document.getElementById('q-label').textContent = `Question ${current + 1} of 30`;
+
+  const answered = answers.filter(a => a !== null).length;
+  document.getElementById('q-answered').textContent = `${answered} answered`;
+  document.getElementById('progress-bar').style.width = `${(answered / 30) * 100}%`;
+
+  const answersDiv = document.getElementById('answers');
+  const opts = [
+    { label: 'Yeah, honestly yes 😬', value: 2, cls: 'selected-yes' },
+    { label: 'Sometimes, not gonna lie', value: 1, cls: 'selected-sometimes' },
+    { label: 'Nah, that\'s not me 🙅', value: 0, cls: 'selected-no' }
+  ];
+
+  answersDiv.innerHTML = '';
+  opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.innerHTML = `<span class="dot"></span>${opt.label}`;
+    if (answers[current] === opt.value) btn.classList.add(opt.cls);
+    btn.onclick = () => selectAnswer(opt.value, opt.cls, answersDiv, btn);
+    answersDiv.appendChild(btn);
+  });
+
+  document.getElementById('btn-back').disabled = current === 0;
+  document.getElementById('btn-next').disabled = answers[current] === null;
+  document.getElementById('btn-next').textContent = current === 29 ? 'See Results ✨' : 'Next →';
+}
+
+function selectAnswer(value, cls, container, clicked) {
+  answers[current] = value;
+  container.querySelectorAll('.answer-btn').forEach(b => {
+    b.classList.remove('selected-yes', 'selected-no', 'selected-sometimes');
+  });
+  clicked.classList.add(cls);
+  document.getElementById('btn-next').disabled = false;
+  const answered = answers.filter(a => a !== null).length;
+  document.getElementById('q-answered').textContent = `${answered} answered`;
+  document.getElementById('progress-bar').style.width = `${(answered / 30) * 100}%`;
+}
+
+function goNext() {
+  if (current === 29) { showResults(); return; }
+  current++;
+  renderQuestion(1);
+}
+
+function goBack() {
+  if (current === 0) return;
+  current--;
+  renderQuestion(-1);
+}
+
+function showResults() {
+  document.getElementById('quiz').classList.remove('active');
+  const resultsDiv = document.getElementById('results');
+  resultsDiv.classList.add('active');
+
+  const total = answers.reduce((a, b) => a + (b ?? 0), 0);
+  const max = 60;
+  const pct = Math.round((total / max) * 100);
+
+  let emoji, title, color, desc;
+
+  if (pct <= 15) {
+    emoji = '🥰'; title = 'You\'re a Real One';
+    color = '#00e5a0';
+    desc = 'Honestly? You seem like a genuinely good friend. You show up, you listen, you respect boundaries, and you celebrate others without making it about yourself. Your friends are lucky to have you — keep being that person.';
+  } else if (pct <= 35) {
+    emoji = '😅'; title = 'Mostly Good, With Moments';
+    color = '#7ee8a2';
+    desc = 'You\'re not toxic, but you\'re not perfect either (who is?). You have some habits that could use a check — maybe a bit of gossip here, a guilt trip there. The fact that you\'re reflecting means you care, and that matters.';
+  } else if (pct <= 55) {
+    emoji = '🤨'; title = 'Lowkey Problematic';
+    color = '#ffcc00';
+    desc = 'Okay so... there\'s some stuff to unpack here. You\'ve got some patterns that probably hurt people around you, even if unintentionally. This is your sign to check in with your friends and maybe reflect on how you show up in relationships.';
+  } else if (pct <= 75) {
+    emoji = '😬'; title = 'Kind of Toxic, Ngl';
+    color = '#ff8c42';
+    desc = 'There\'s a consistent pattern here that\'s hard to ignore. A lot of your behaviors put your needs above your friends\' feelings and wellbeing. The good news: awareness is step one. It\'s time to do some real reflection and maybe some apologizing.';
+  } else {
+    emoji = '☠️'; title = 'Yeah... You\'re Toxic';
+    color = '#ff3c5f';
+    desc = 'No sugarcoating this — a lot of your answers suggest some genuinely harmful friendship patterns. But here\'s the thing: you took this quiz, which means some part of you wants to do better. Start there. Real change is possible.';
+  }
+
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-score').textContent = `Toxicity score: ${pct}% (${total}/${max} points)`;
+  document.getElementById('result-desc').textContent = desc;
+
+  const bar = document.getElementById('score-bar');
+  bar.style.width = '0%';
+  bar.style.background = `linear-gradient(90deg, ${color}, ${color}99)`;
+  setTimeout(() => { bar.style.width = pct + '%'; }, 100);
+}
+
+function resetQuiz() {
+  answers.fill(null);
+  current = 0;
+  document.getElementById('results').classList.remove('active');
+  document.getElementById('intro').style.display = '';
+}
+</script>
+</body>
+      </html>
